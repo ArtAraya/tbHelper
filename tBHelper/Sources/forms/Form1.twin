@@ -93,7 +93,7 @@ Class Form1
         End If
                 
         StartupTrace "Form_Load caption"
-        Me.Caption = "tBHelper (RC1 12-22-25)"
+        Me.Caption = AppCaption()
         
         'WriteToDebugLogFile "Form load"
         

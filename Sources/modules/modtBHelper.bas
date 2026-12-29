@@ -37,6 +37,14 @@ Public Const SW_SHOWNORMAL As Long = 1
 Public g_ElevationAbortQuiet As Boolean
 Public g_ElevationRelaunchStarted As Boolean
 
+' Live app version. Form1 caption reads these; bump both when the version changes.
+Public Const APP_VERSION As String = "RC3"
+Public Const APP_VERSION_DATE As String = "12-29-2026"
+
+Public Function AppCaption() As String
+    AppCaption = "tBHelper (" & APP_VERSION & " " & APP_VERSION_DATE & ")"
+End Function
+
 ' Form1 is PredeclaredId. Unload Me from a nested click handler, then touching
 ' Me on the way back out, reloads a hidden second instance. End after Unload
 ' so the unelevated process actually exits.
