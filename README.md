@@ -1,5 +1,7 @@
 Project has moved to RC2 as of 2-17-2026; which now allows using the embedded png and ico files instead of needing the disk files (these are still needed when working with the project in the twinBASIC IDE however)
 
+As of 12-29-2026, `tBHelper.twinproj` links its forms, modules, classes, and user controls to the files under `tBHelper\Sources`. Open the project in the twinBASIC IDE and edit those linked files. The `Sources` folder is the matching git copy of the same code.
+
 Just a few updated screenshots as of 10-17-25:
 
 Each of the separate forms is now a frame with in a frame that are hidden until needed. To better control the update of user control state.

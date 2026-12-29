@@ -1142,7 +1142,7 @@ ideCheckFailed:
         Dim maxInnerW As Long
         Dim maxInnerH As Long
         
-        GetClientSizePx RTFMsg.hWnd, clientW, clientH
+        GetClientSizePx RTFMsg.WindowHandle, clientW, clientH
         maxInnerW = CLng(Me.ScaleWidth * 0.92)
         maxInnerH = CLng(Me.ScaleHeight * 0.85)
         
@@ -1159,7 +1159,7 @@ ideCheckFailed:
                 btnNum2.Left = btnNum2.Left + dW
                 btnNum3.Left = btnNum3.Left + dW
                 RTFMsg.Message = RTFMsg.Message
-                GetClientSizePx RTFMsg.hWnd, clientW, clientH
+                GetClientSizePx RTFMsg.WindowHandle, clientW, clientH
             End If
         End If
         

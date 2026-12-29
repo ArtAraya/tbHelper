@@ -228,7 +228,9 @@ Public Function GetNewerReleasedVersions(folderVersion As Integer, Optional isDu
     Dim tagText As String
     Dim latesttBVersion As Integer
     
-    tagText = GetTagText("h2", "twinBASIC BETA")
+    ' GitHub titles are "twinBASIC BETA nnnn" or "twinBASIC IDE BETA nnnn"
+    tagText = GetLatestReleaseHeading()
+    If Len(tagText) = 0 Then Exit Function
     latesttBVersion = GetVersionNumber(tagText)
     
     _latestVersion = CInt(latesttBVersion)
@@ -279,24 +281,23 @@ Private Function GetVersionNumber(fromText As String) As String
     
 End Function
 
-Private Function GetTagText(tagName As String, tagText As String) As String
+Private Function GetLatestReleaseHeading() As String
 
-    ' retrieve all the tags that match the requested tag type and return the element
+    ' The releases page lists the newest heading first. Accept both current
+    ' GitHub title forms so a later IDE or non-IDE title still matches.
     Dim tagList As IHTMLElementCollection
-    Set tagList = _githubReleasesPage.getElementsByTagName(tagName)
+    Set tagList = _githubReleasesPage.getElementsByTagName("h2")
 
     Dim hTag As IHTMLElement
-    Dim returnText As String = ""
-        
-    ' searching for a first specific tag with specific text 
+    Dim heading As String
+
     For Each hTag In tagList
-        If InStr(hTag.innerText, tagText) > 0 Then
-            returnText = hTag.innerText
-            Exit For
+        heading = hTag.innerText
+        If InStr(heading, "twinBASIC") > 0 And InStr(heading, "BETA") > 0 Then
+            GetLatestReleaseHeading = heading
+            Exit Function
         End If
     Next hTag
-        
-    GetTagText = returnText
-        
+
 End Function
 

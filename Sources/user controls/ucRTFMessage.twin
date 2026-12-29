@@ -73,6 +73,11 @@ Class ucRTFMessage
     Public Property Get RequiredHeight() As Long
         RequiredHeight = m_RequiredHeight
     End Property
+
+    Public Property Get WindowHandle() As LongPtr
+        ' UserControl.hWnd is protected, so Form1 cannot read it directly.
+        WindowHandle = UserControl.hWnd
+    End Property
     
     Public Property Let BackColor(value As OLE_COLOR)
         m_BackColor = value

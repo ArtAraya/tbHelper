@@ -346,8 +346,8 @@ Private Function GpBitmapToStdPicture(gpBmp As LongPtr) As StdPicture
     With pd
         .cbSizeofstruct = Len(pd)
         .picType = vbPicTypeBitmap
-        .hImage = hBmp
-        .hPalette = 0
+        .hbitmap = hBmp
+        .hpal = 0
     End With
 
     'WriteToDebugLogFile "  GpBitmapToStdPicture: calling OleCreatePictureIndirect "
