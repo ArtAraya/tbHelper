@@ -81,6 +81,7 @@ Class ucFolderList
     End Property
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucFolderList.Initialize enter"
         
@@ -100,6 +101,10 @@ Class ucFolderList
         Exit Sub
 InitFailed:
         StartupTraceError "ucFolderList.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
     
     Private Sub CalculateDPIValues()
@@ -176,6 +181,7 @@ InitFailed:
     End Sub
 
     Private Sub tvFolders_Expand(ByVal Node As Node)
+        On Error GoTo EventFailed
         
         ' This is the "on-demand" loading part.
         ' Remove the dummy node and load the real subfolders.
@@ -187,13 +193,23 @@ InitFailed:
         End If
         Node.Image = FOLDER_OPEN_ICON
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "tvFolders_Expand"
     End Sub
 
     Private Sub tvFolders_Collapse(ByVal Node As Node)
+        On Error GoTo EventFailed
         Node.Image = FOLDER_CLOSED_ICON
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "tvFolders_Collapse"
     End Sub
 
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         
         ' Make the TreeView fill the entire user control area.
         ' Check if tvFolders exists to prevent errors during design time.
@@ -202,9 +218,14 @@ InitFailed:
         End If
         
         ApplyRoundedCorners UserControl, 4, 4
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
     
     Private Sub tvFolders_NodeClick(ByVal Node As Node)
+        On Error GoTo EventFailed
         
         If Node.Children = 1 And Node.Child.Text = "dummy" Then
             tvFolders.Nodes.Remove Node.Child.Index
@@ -212,6 +233,10 @@ InitFailed:
         End If
         
         RaiseEvent SelectionChanged(Node.FullPath)
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "tvFolders_NodeClick"
     End Sub
     
     Private Sub HighlightPreviousFolder(previousFolder As String)
@@ -295,6 +320,7 @@ InitFailed:
     End Function
     
     Private Sub UserControl_Show()
+        On Error GoTo EventFailed
         On Error GoTo ShowFailed
         StartupTrace "ucFolderList.Show enter"
         Set tvFolders.ImageList = ilIcons
@@ -302,5 +328,9 @@ InitFailed:
         Exit Sub
 ShowFailed:
         StartupTraceError "ucFolderList.Show"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Show"
     End Sub
 End Class

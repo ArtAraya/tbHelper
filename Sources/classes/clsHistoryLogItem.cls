@@ -36,7 +36,11 @@ End Property
 
 Public Property Let LogDateTime(ByVal logDateTime As String)
     _logDateTime = logDateTime
-    _logDate = Format(CDate(logDateTime), "MM/dd/yy")
+    If IsDate(logDateTime) Then
+        _logDate = Format(CDate(logDateTime), "MM/dd/yy")
+    Else
+        _logDate = ""
+    End If
 End Property
 
 Public Property Get LogDateTime() As String

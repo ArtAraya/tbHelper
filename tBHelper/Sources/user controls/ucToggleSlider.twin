@@ -31,6 +31,7 @@ Class ucToggleSlider
     End Property
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucToggleSlider.Initialize enter"
         m_IsOn = False
@@ -49,6 +50,10 @@ Class ucToggleSlider
         Exit Sub
 InitFailed:
         StartupTraceError "ucToggleSlider.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
     
     Public Property Get IsOn() As Boolean
@@ -78,6 +83,7 @@ InitFailed:
     End Property
     
     Private Sub UserControl_Paint()
+        On Error GoTo EventFailed
                 
         Const padding As Single = 2
         Dim radius As Single
@@ -106,9 +112,14 @@ InitFailed:
         UserControl.ForeColor = m_ThumbColor
         UserControl.Circle (thumbX, centerY), radius - 2, m_ThumbColor
 
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Paint"
     End Sub
     
     Private Sub UserControl_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+        On Error GoTo EventFailed
         m_IsOn = Not m_IsOn
         RaiseEvent StateChanged(m_IsOn)
 
@@ -118,16 +129,26 @@ InitFailed:
         m_TargetX = IIf(m_IsOn, UserControl.ScaleWidth - radius - 2, radius + 2)
 
         tmrSlide.Enabled = True
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_MouseDown"
     End Sub
     
     Private Sub UserControl_MouseDownX(Button As Integer, Shift As Integer, X As Single, Y As Single)
+        On Error GoTo EventFailed
         ' Toggle state
         m_IsOn = Not m_IsOn
         RaiseEvent StateChanged(m_IsOn)
         UserControl.Refresh
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_MouseDownX"
     End Sub
 
     Private Sub tmrSlide_Timer()
+        On Error GoTo EventFailed
         
         ' the timer slides the thumb off and on
         If Abs(m_ThumbX - m_TargetX) <= m_SlideSpeed Then
@@ -140,15 +161,24 @@ InitFailed:
         End If
 
         UserControl.Refresh
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "tmrSlide_Timer"
     End Sub
     
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         ' Force thumb recalc and repaint on resize
         Dim radius As Single
         radius = (UserControl.ScaleHeight \ 2) - 2
         m_ThumbX = IIf(m_IsOn, UserControl.ScaleWidth - radius - 2, radius + 2)
         m_TargetX = m_ThumbX
         UserControl.Refresh
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
     
 End Class

@@ -90,6 +90,7 @@ Class ucRTFMessage
     End Property
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucRTFMessage.Initialize enter"
         
@@ -138,9 +139,14 @@ Class ucRTFMessage
         Exit Sub
 InitFailed:
         StartupTraceError "ucRTFMessage.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
 
     Private Sub UserControl_Terminate()
+        On Error GoTo EventFailed
         
         ' have to release things when destorying the control
         If canvashWnd <> 0 And OriginalCanvasProc <> 0 Then
@@ -149,19 +155,33 @@ InitFailed:
             OriginalCanvasProc = 0
         End If
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Terminate"
     End Sub
     
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         If Not m_Canvas Is Nothing Then
             ' Fill the control. The old "- 25" inset was twips at 96 DPI and
             ' became a large hole (or a wrap-width error) once ScaleMode is pixels.
             m_Canvas.Move 0, 0, UserControl.ScaleWidth, UserControl.ScaleHeight
             DrawMessage
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
     
     Private Sub m_Canvas_Paint()
+        On Error GoTo EventFailed
         DrawMessage
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_Canvas_Paint"
     End Sub
     
     Private Function IsJustPunctuation(segmentText As String) As Boolean

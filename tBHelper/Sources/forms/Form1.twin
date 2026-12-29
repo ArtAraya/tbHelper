@@ -216,9 +216,11 @@ Class Form1
 FormLoadFailed:
         StartupTraceError "Form_Load"
         Me.MousePointer = vbDefault
+        ReportRuntimeError "Form_Load"
     End Sub
 
     Private Sub Form_Click()
+        On Error GoTo EventFailed
         
         ' if one of the panels with a dropdown is displayed and the form is clicked
         ' hide the dropdown
@@ -228,6 +230,10 @@ FormLoadFailed:
             HideDriveList
         End If
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "Form_Click"
     End Sub
     
     Private Sub Form_Unload(Cancel As Integer)
@@ -239,6 +245,7 @@ FormLoadFailed:
             If tbHelperSettings.SettingsChanged And tbHelperSettings.SaveSettingsOnExit Then tbHelperSettings.SaveSettings()
             If tbHelperSettings.LogActivity Then WriteToLogFile
         End If
+        If Err.Number <> 0 Then ReportRuntimeError "Form_Unload"
         On Error GoTo 0
 
         Set tbHelperSettings = Nothing
@@ -249,6 +256,7 @@ FormLoadFailed:
     End Sub
     
     Private Sub btnDownload_Click()
+        On Error GoTo EventFailed
         
         ' any panel displaying on the for, ignore this click
         If isAPanelDisplayed Then Exit Sub
@@ -353,9 +361,14 @@ FormLoadFailed:
         FlushRedraws
         Me.MousePointer = vbDefault
          
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnDownload_Click"
     End Sub
     
     Private Sub btnSelectDownloadFolder_Click()
+        On Error GoTo EventFailed
         
         ' check for a panel already displayed
         If isAPanelDisplayed Then Exit Sub
@@ -396,9 +409,14 @@ FormLoadFailed:
 
         'FolderList.SetFocus()
         'FolderList.Refresh()
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnSelectDownloadFolder_Click"
     End Sub
     
     Private Sub btnSelecttBFolderLocation_Click()
+        On Error GoTo EventFailed
         
         ' check for a panel already displayed
         If isAPanelDisplayed Then Exit Sub
@@ -436,9 +454,14 @@ FormLoadFailed:
         
         FlushRedraws
 
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnSelecttBFolderLocation_Click"
     End Sub
     
     Private Sub optOpenFolder_Click()
+        On Error GoTo EventFailed
         
         ' if just opening the folder, you can't launch the new twinBASIC
         If loadingSettingsFromFile Then Exit Sub
@@ -451,9 +474,14 @@ FormLoadFailed:
         ' is the form reaf to download the zip file
         EnableDownloadButton
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "optOpenFolder_Click"
     End Sub
     
     Private Sub optOpenZip_Click()
+        On Error GoTo EventFailed
         
         ' if just opening the zip, you can't launch the new twinBASIC
         If loadingSettingsFromFile Then Exit Sub
@@ -466,9 +494,14 @@ FormLoadFailed:
         ' is the form reaf to download the zip file
         EnableDownloadButton
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "optOpenZip_Click"
     End Sub
     
     Private Sub optInstallTB_Click()
+        On Error GoTo EventFailed
         
         If loadingSettingsFromFile Then Exit Sub
 
@@ -481,82 +514,157 @@ FormLoadFailed:
         ' is the form ready to download the zip file
         EnableDownloadButton
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "optInstallTB_Click"
     End Sub
 
     Private Sub tfAdded_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfAdded, Active
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfAdded_StateChanged"
     End Sub
 
     Private Sub tfFixed_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfFixed, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfFixed_StateChanged"
     End Sub
     
     Private Sub tfImportant_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfImportant, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfImportant_StateChanged"
     End Sub
 
     Private Sub tfImproved_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfImproved, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfImproved_StateChanged"
     End Sub
     
     Private Sub tfKnown_Issue_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfKnown_Issue, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfKnown_Issue_StateChanged"
     End Sub
     
     Private Sub tfTip_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfTip, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfTip_StateChanged"
     End Sub
     
     Private Sub tfUpdated_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfUpdated, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfUpdated_StateChanged"
     End Sub
     
     Private Sub tfWarning_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfWarning, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfWarning_StateChanged"
     End Sub
     
     Private Sub tfNote_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfNote, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfNote_StateChanged"
     End Sub
     
     Private Sub tfChanged_StateChanged(ByVal Active As Boolean)
+        On Error GoTo EventFailed
         RefreshChangeLog tfChanged, Active
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tfChanged_StateChanged"
     End Sub
     
     Private Sub tsStartTB_StateChanged(ByVal NewState As Boolean)
+        On Error GoTo EventFailed
         ' check for the message box displaying
         If isAPanelDisplayed Then Exit Sub
         
         tbHelperSettings.StarttwinBASICAfterUpdate = NewState
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tsStartTB_StateChanged"
     End Sub
     
     Private Sub tsLogActivity_StateChanged(ByVal NewState As Boolean)
+        On Error GoTo EventFailed
         ' check for the message box displaying
         If isAPanelDisplayed Then Exit Sub
         
         tbHelperSettings.LogActivity = NewState
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tsLogActivity_StateChanged"
     End Sub
     
     Private Sub tsLookForUpdateAtLaunch_StateChanged(ByVal NewState As Boolean)
+        On Error GoTo EventFailed
         ' check for the message box displaying
         If isAPanelDisplayed Then Exit Sub
         
         tbHelperSettings.CheckForNewVersionOnLoad = NewState
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tsLookForUpdateAtLaunch_StateChanged"
     End Sub
 
     Private Sub tsSaveSettingsOnExit_StateChanged(ByVal NewState As Boolean)
+        On Error GoTo EventFailed
         ' check for the message box displaying
         If isAPanelDisplayed Then Exit Sub
         
         tbHelperSettings.SaveSettingsOnExit = NewState
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tsSaveSettingsOnExit_StateChanged"
     End Sub
     
     Private Sub txtDownloadFolder_LostFocus()
+        On Error GoTo EventFailed
         
         ' check for the message box displaying or the form is closing
         If isAPanelDisplayed Or formIsClosing Then Exit Sub
@@ -576,9 +684,14 @@ FormLoadFailed:
         EnableDownloadButton()
         
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "txtDownloadFolder_LostFocus"
     End Sub
     
     Private Sub txttBFolderLocation_LostFocus()
+        On Error GoTo EventFailed
         
         ' check for the message box displaying
         If isAPanelDisplayed Or formIsClosing Then Exit Sub
@@ -606,7 +719,7 @@ FormLoadFailed:
                     newtBLocationFolder = True
                     UpdateActivityLog "The twinBASIC folder " & txttBFolderLocation.Text & " was created"
                 End If
-                On Error GoTo 0
+                On Error GoTo EventFailed
             End If
         End If
         
@@ -677,7 +790,10 @@ FormLoadFailed:
  
         EnableDownloadButton
         FlushRedraws()
-        
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "txttBFolderLocation_LostFocus"
     End Sub
     
     '**************************************
@@ -1042,6 +1158,43 @@ ideCheckFailed:
     '******************************************************
     '**** Message Box
     '******************************************************
+    Private m_ReportingError As Boolean
+
+    Public Sub ReportRuntimeError(ByVal procName As String)
+
+        Dim errNum As Long
+        Dim errDesc As String
+
+        errNum = Err.Number
+        errDesc = Err.Description
+        If errNum = 0 Then
+            errNum = 0
+            errDesc = "Unknown error"
+        End If
+
+        If m_ReportingError Then
+            MsgBox "Run-time error " & errNum & vbCrLf & vbCrLf & errDesc, vbExclamation, "tBHelper"
+            Exit Sub
+        End If
+
+        m_ReportingError = True
+        On Error Resume Next
+        Me.MousePointer = vbDefault
+        fillingLogDuringInitialView = False
+        WriteToDebugLogFile procName & " error " & errNum & ": " & errDesc
+        UpdateActivityLog "Error in " & procName & ": " & errDesc
+        MessageBox "tBHelper hit a problem and kept running." & vbCrLf & vbCrLf & _
+                   "[b]" & procName & "[/b]" & vbCrLf & _
+                   "Error " & errNum & ": " & errDesc, "error", "tBHelper"
+        If Err.Number <> 0 Then
+            MsgBox "Run-time error " & errNum & vbCrLf & vbCrLf & errDesc, vbExclamation, "tBHelper"
+        End If
+        Err.Clear
+        On Error GoTo 0
+        m_ReportingError = False
+
+    End Sub
+
     Private Function MessageBox(ByVal msgText As String, _
         Optional ByVal msgType As String = "info", _
         Optional ByVal msgTitle As String = vbNullString, _
@@ -1179,21 +1332,36 @@ ideCheckFailed:
     End Sub
     
     Private Sub btnNum1_Click()
+        On Error GoTo EventFailed
         buttonClick btnNum1.Caption
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnNum1_Click"
     End Sub
     
     Private Sub btnNum2_Click()
+        On Error GoTo EventFailed
         
         ' this will might be used for cancel, check the caption to send the proper button response
         buttonClick btnNum2.Caption
 
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnNum2_Click"
     End Sub
     
     Private Sub btnNum3_Click()
+        On Error GoTo EventFailed
         
         ' this will always be cancel if it is in use
         buttonClick btnNum3.Caption
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnNum3_Click"
     End Sub
    
     Private Sub buttonClick(responseText As String)
@@ -1454,9 +1622,9 @@ ideCheckFailed:
                     clText = clgEntry.Values("DESCRIPTION")
                     If Err <> 0 Then
                         clText = "** missing description **"
-                        Stop
                     End If
                     On Error GoTo 0
+                    clText = Replace(Replace(Replace(clText, vbCrLf, " "), vbCr, " "), vbLf, " ")
                     
                     logFile.WriteLine(Format(Now, "MM/dd/yy hh:mm:ss AM/PM: ") & tBVersion & " - " & clType & IIf(Len(Trim(clType)) = 0, "", ": ") & clText)
                 Next clgEntry
@@ -1471,6 +1639,7 @@ ideCheckFailed:
     '*****   View Log History
     '***********************************************
     Private Sub btnViewLogHistory_Click()
+        On Error GoTo EventFailed
 
         ' check for the message box displaying
         If isAPanelDisplayed Then Exit Sub
@@ -1498,12 +1667,17 @@ ideCheckFailed:
         
         FlushRedraws
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnViewLogHistory_Click"
     End Sub
     
     Dim logContents As New colHistoryLogItems
     Dim fillingLogDuringInitialView As Boolean
     
     Private Sub btnDeleteLog_Click()
+        On Error GoTo EventFailed
         
         ' user wishes to delete the current log.txt file
         If MessageBox("Are you [b]sure[/b] you want to delete the log file?", "question", "Confirmation", "Yes", "No") = "No" Then Exit Sub
@@ -1522,6 +1696,10 @@ ideCheckFailed:
         lbDropdown.Clear()
         btnDeleteLog.Enabled = False
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnDeleteLog_Click"
     End Sub
 
     Private Function FillLogHistoryGrid(Optional ViewDate As String = "") As Boolean
@@ -1634,6 +1812,7 @@ ideCheckFailed:
     End Sub
     
     Private Sub DatePicker_DropDown()
+        On Error GoTo EventFailed
 
         ' toggle the dropdown if it is visible
         If lbDropdown.Visible Then
@@ -1652,6 +1831,10 @@ ideCheckFailed:
 
         ConfigureDropdownListbox lbDropdown, DatePicker
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "DatePicker_DropDown"
     End Sub
     
     Private Sub HideDateList()
@@ -1663,6 +1846,7 @@ ideCheckFailed:
     End Sub
     
     Private Sub lbDropdown_Click()
+        On Error GoTo EventFailed
         
         If fillingLogDuringInitialView Then
             ' when loading the form there is no need to run this click
@@ -1682,11 +1866,20 @@ ideCheckFailed:
         End If
         FlushRedraws()
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "lbDropdown_Click"
     End Sub
     
     Private Sub frmInnerViewLog_Click()
+        On Error GoTo EventFailed
         DatePicker.Collapse()
         HideDateList
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "frmInnerViewLog_Click"
     End Sub
     
     '***********************************
@@ -1700,6 +1893,7 @@ ideCheckFailed:
     Private Const maxVersions = 9
     
     Private Sub btnShowRevertView_Click()
+        On Error GoTo EventFailed
         
         ' check for the message box displaying or 
         If isAPanelDisplayed Then Exit Sub
@@ -1728,6 +1922,10 @@ ideCheckFailed:
         Form1.MousePointer = vbDefault
         
         FlushRedraws
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnShowRevertView_Click"
     End Sub
 
     Private Sub SetupRevertViewButtons()
@@ -1788,6 +1986,7 @@ ideCheckFailed:
     End Sub
     
     Private Sub ZipPicker_DropDown()
+        On Error GoTo EventFailed
 
         ' toggle the dropdown if it is visible
         If lstZipFiles.Visible Then
@@ -1806,6 +2005,10 @@ ideCheckFailed:
 
         ConfigureDropdownListbox lstZipFiles, ZipPicker
 
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "ZipPicker_DropDown"
     End Sub
     
     Private Sub HideZipList()
@@ -1818,6 +2021,7 @@ ideCheckFailed:
     End Sub
     
     Private Sub lstZipFiles_Click()
+        On Error GoTo EventFailed
         
         ' don't run this click event if the button is filling in the listbox
         If revertGetGitHubVersionsClicked Then Exit Sub
@@ -1848,6 +2052,10 @@ ideCheckFailed:
             
             FlushRedraws
         End If
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "lstZipFiles_Click"
     End Sub
     
     Private Sub FillChangeLogView()
@@ -2002,11 +2210,17 @@ ideCheckFailed:
     End Function
     
     Private Sub frmRevertView_Click()
+        On Error GoTo EventFailed
         ZipPicker.Collapse()
         HideZipList
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "frmRevertView_Click"
     End Sub
     
     Private Sub btnGetVersionsFromGitHub_Click()
+        On Error GoTo EventFailed
         
         lblCurrentDownloadFolder.Caption = lblCurrentDownloadFolder.Caption & " and GitHub"
         revertGetGitHubVersionsClicked = True
@@ -2017,9 +2231,14 @@ ideCheckFailed:
         
         FlushRedraws
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnGetVersionsFromGitHub_Click"
     End Sub
     
     Private Sub btnReverttB_Click()
+        On Error GoTo EventFailed
         
         If MessageBox("Are you [b]sure[/b] you want to revert the current version of twinBASIC ([font color=vbblue][b]" & tbHelperSettings.twinBASICFolder.tBVersion & "[/b][/font]) to version [font color=vbgreen][b]" & _ 
             revertToVersion & "[/b][/font]?", "question", "Reverting twinBASIC", "Yes", "No") = "No" Then Exit Sub
@@ -2088,6 +2307,10 @@ ideCheckFailed:
         
         HidePanelView pnlRevert
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnReverttB_Click"
     End Sub
     
     Private Sub MoveRevertCLToMain()
@@ -2107,18 +2330,29 @@ ideCheckFailed:
     End Sub
     
     Private Sub lblCloseRevert_Click()
+        On Error GoTo EventFailed
         
         HidePanelView pnlRevert
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "lblCloseRevert_Click"
     End Sub
     
     Private Sub lblCloseLogHistoryView_Click()
+        On Error GoTo EventFailed
         
         HidePanelView pnlViewLogHistory
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "lblCloseLogHistoryView_Click"
     End Sub
     
     Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+        On Error GoTo EventFailed
         
         ' this doesn't work currently as once a fame is displayed and hid
         ' the form no longer run this event, will revisit in beta 2 (TODO) 
@@ -2129,11 +2363,20 @@ ideCheckFailed:
                 pnlViewLogHistory.Visible = False
             End If
         End If
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "Form_KeyDown"
     End Sub
     
     Private Sub frmInnerRevertView_Click()
+        On Error GoTo EventFailed
         
         HideZipList()
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "frmInnerRevertView_Click"
     End Sub
     
     '***********************************************
@@ -2212,6 +2455,7 @@ ideCheckFailed:
     End Sub
 
     Private Sub DrivePicker_DropDown()
+        On Error GoTo EventFailed
         
         ' toggle the dropdown if it is visible
         If lstDrives.Visible Then
@@ -2230,9 +2474,14 @@ ideCheckFailed:
 
         ConfigureDropdownListbox lstDrives, DrivePicker
                 
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "DrivePicker_DropDown"
     End Sub
 
     Private Sub lstDrives_Click()
+        On Error GoTo EventFailed
         
         ' When a new drive is selected from the list...
         If lstDrives.ListIndex > -1 Then
@@ -2244,6 +2493,10 @@ ideCheckFailed:
             HideDriveList
             FlushRedraws
         End If
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "lstDrives_Click"
     End Sub
 
     Private Sub HideDriveList()
@@ -2255,6 +2508,7 @@ ideCheckFailed:
     End Sub
     
     Private Sub btnOkay_Click()
+        On Error GoTo EventFailed
         
         ' assign the selection to the proper textbox
 
@@ -2289,28 +2543,48 @@ ideCheckFailed:
         Set txtBox = Nothing
         
         HidePanelView pnlSelectFolder
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnOkay_Click"
     End Sub
 
     Private Sub btnCancelSelectFolder_Click()
+        On Error GoTo EventFailed
         
         HidePanelView pnlSelectFolder
         MessageBox("A folder wasn't chosen, [b]the operation was cancelled[/b].", , "No selection")
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "btnCancelSelectFolder_Click"
     End Sub
     
     Private Sub lblCloseSelectFolder_Click()
+        On Error GoTo EventFailed
         
         HidePanelView pnlSelectFolder
         MessageBox("A folder wasn't chosen, [b]the operation was cancelled[/b].", , "No selection")
         
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "lblCloseSelectFolder_Click"
     End Sub
     
     Private Sub frmInnerSelectFolder_Click()
+        On Error GoTo EventFailed
         
         HideDriveList
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "frmInnerSelectFolder_Click"
     End Sub
     
     Private Sub tmrCatchUp_Timer()
+        On Error GoTo EventFailed
         ' check for remaining UI updates that may have happened to quickly
         tmrCatchUp.Enabled = False
         'WriteToDebugLogFile("tmrCatchUp: RedrawCount=" & RedrawQueue.Count)
@@ -2322,6 +2596,10 @@ ideCheckFailed:
             FolderList.SetFocus()
             frmInnerSelectFolder.Refresh()
         End If
+
+        Exit Sub
+EventFailed:
+        ReportRuntimeError "tmrCatchUp_Timer"
     End Sub
     
     Private Sub CalculateDPIValues()

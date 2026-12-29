@@ -125,6 +125,7 @@ Class ucChangeLog
     End Sub
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucChangeLog.Initialize enter"
     
@@ -154,6 +155,10 @@ Class ucChangeLog
         Exit Sub
 InitFailed:
         StartupTraceError "ucChangeLog.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
 
     Private Sub InitializeControls()
@@ -333,8 +338,13 @@ InitFailed:
     End Sub
 
     Private Sub m_Canvas_Paint()
+        On Error GoTo EventFailed
         RedrawCanvas
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_Canvas_Paint"
     End Sub
 
     Private Sub RedrawCanvas()
@@ -528,6 +538,7 @@ InitFailed:
     End Sub
 
     Private Sub m_Canvas_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
+        On Error GoTo EventFailed
         Dim clickedIndex As Long
         Dim actualIndex As Long
     
@@ -541,17 +552,31 @@ InitFailed:
                 RaiseEvent ItemClick(actualIndex)
             End If
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_Canvas_MouseDown"
     End Sub
 
     Private Sub m_Canvas_DblClick()
+        On Error GoTo EventFailed
         If m_SelectedIndex <> -1 Then
             RaiseEvent ItemDoubleClick(m_SelectedIndex)
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_Canvas_DblClick"
     End Sub
 
     Private Sub m_VScrollBar_Change()
+        On Error GoTo EventFailed
         m_ScrollOffset = m_VScrollBar.Value
         RedrawCanvas
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_VScrollBar_Change"
     End Sub
 
     Private Function GetFilteredEntryCount() As Long
@@ -654,6 +679,7 @@ InitFailed:
     End Sub
         
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         If Not m_Canvas Is Nothing Then
             m_HeaderCanvas.Width = UserControl.ScaleWidth - SCROLL_WIDTH
         
@@ -667,6 +693,10 @@ InitFailed:
             DrawHeaders
             RedrawCanvas
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
 
     ' Properties
@@ -744,6 +774,7 @@ InitFailed:
     End Function
     
     Private Sub UserControl_Terminate()
+        On Error GoTo EventFailed
         
         ' have to release things when destorying the control
         If canvashWnd <> 0 And OriginalCanvasProc <> 0 Then
@@ -752,6 +783,10 @@ InitFailed:
             OriginalCanvasProc = 0
         End If
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Terminate"
     End Sub
     
 End Class

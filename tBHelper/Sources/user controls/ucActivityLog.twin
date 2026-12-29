@@ -105,6 +105,7 @@ Class ucActivityLog
     End Sub
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucActivityLog.Initialize enter"
     
@@ -129,6 +130,10 @@ Class ucActivityLog
         Exit Sub
 InitFailed:
         StartupTraceError "ucActivityLog.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
 
     Private Sub InitializeControls()
@@ -165,9 +170,14 @@ InitFailed:
     End Sub
     
     Private Sub m_Canvas_Paint()
+        On Error GoTo EventFailed
         
         RedrawCanvas
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_Canvas_Paint"
     End Sub
 
     Private Sub RedrawCanvas()
@@ -280,6 +290,7 @@ InitFailed:
     End Sub
 
     Private Sub m_Canvas_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
+        On Error GoTo EventFailed
         Dim clickedIndex As Long
         Dim actualIndex As Long
     
@@ -293,18 +304,32 @@ InitFailed:
                 RaiseEvent ItemClick(clickedIndex)
             End If
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_Canvas_MouseDown"
     End Sub
 
     Private Sub m_Canvas_DblClick()
+        On Error GoTo EventFailed
         If m_SelectedIndex <> -1 Then
             RaiseEvent ItemDoubleClick(m_SelectedIndex)
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_Canvas_DblClick"
     End Sub
 
     Private Sub m_VScrollBar_Change()
+        On Error GoTo EventFailed
         m_ScrollOffset = m_VScrollBar.Value
         RedrawCanvas
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "m_VScrollBar_Change"
     End Sub
 
     Public Sub AddEntry(ByVal dateTime As String, ByVal LogMessage As String, Optional ByVal UpdateLastEntry As Boolean = False)
@@ -412,6 +437,7 @@ InitFailed:
     End Sub
 
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         
         If Not m_Canvas Is Nothing Then
         
@@ -425,6 +451,10 @@ InitFailed:
             RedrawCanvas
             
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
 
     Public Property Get EntryCount() As Long
@@ -457,6 +487,7 @@ InitFailed:
     End Sub
 
     Private Sub UserControl_Terminate()
+        On Error GoTo EventFailed
         
         ' have to release things when destorying the control
         If canvashWnd <> 0 And OriginalCanvasProc <> 0 Then
@@ -465,6 +496,10 @@ InitFailed:
             OriginalCanvasProc = 0
         End If
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Terminate"
     End Sub
 
 End Class

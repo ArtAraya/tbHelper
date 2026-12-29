@@ -76,6 +76,7 @@ Class ucDropdown
     End Sub
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucDropdown.Initialize enter"
         
@@ -92,12 +93,21 @@ Class ucDropdown
         Exit Sub
 InitFailed:
         StartupTraceError "ucDropdown.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
 
     Private Sub UserControl_Click()
+        On Error GoTo EventFailed
         m_IsExpanded = Not m_IsExpanded
         RedrawUserControl
         RaiseEvent DropDown()
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Click"
     End Sub
 
     Private Sub RedrawUserControl()
@@ -145,13 +155,23 @@ InitFailed:
     
     
     Private Sub UserControl_Paint()
+        On Error GoTo EventFailed
         RedrawUserControl
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Paint"
     End Sub
 
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         ApplyRoundedCorners UserControl, 4, 4
         RedrawUserControl
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
 
     

@@ -109,12 +109,17 @@ Class ucTypeFilter
     Public Event Click(ByVal TypeName As String)
 
     Private Sub lblCaption_Click()
+        On Error GoTo EventFailed
         
         m_Active = Not m_Active
         UpdateAppearance "Toggle Active"
         'RaiseEvent StateChanged(m_TypeName, m_Active)
         RaiseEvent StateChanged(m_Active)
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "lblCaption_Click"
     End Sub
 
     Private Sub UpdateAppearance(forWhat As String)
@@ -149,6 +154,7 @@ Class ucTypeFilter
     End Sub
 
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucTypeFilter.Initialize enter"
         
@@ -167,6 +173,10 @@ Class ucTypeFilter
         Exit Sub
 InitFailed:
         StartupTraceError "ucTypeFilter.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
     
     Private Function CalcAutoWidth() As Long
@@ -176,11 +186,17 @@ InitFailed:
     End Function
     
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         lblCaption.Move 0, 0, ScaleWidth, ScaleHeight
         ApplyPillShape
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
      
     Private Sub UserControl_ReadProperties(PropBag As PropertyBag)
+        On Error GoTo EventFailed
         On Error GoTo ReadFailed
         StartupTrace "ucTypeFilter.ReadProperties enter"
         ApplyPillShape
@@ -188,6 +204,10 @@ InitFailed:
         Exit Sub
 ReadFailed:
         StartupTraceError "ucTypeFilter.ReadProperties"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_ReadProperties"
     End Sub
 
     Private Sub ApplyPillShape()

@@ -105,6 +105,7 @@ Class ucRoundedTextbox
     End Sub
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucRoundedTextbox.Initialize enter"
         
@@ -122,9 +123,14 @@ Class ucRoundedTextbox
         Exit Sub
 InitFailed:
         StartupTraceError "ucRoundedTextbox.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
     
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         
         Const padding As Long = 120
         txtInput.Move padding, padding \ 2, ScaleWidth - (padding * 2), ScaleHeight - padding
@@ -133,9 +139,14 @@ InitFailed:
         
         'Refresh
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
     
     Private Sub UserControl_Show()
+        On Error GoTo EventFailed
         On Error GoTo ShowFailed
         StartupTrace "ucRoundedTextbox.Show enter"
         ApplyRoundedRegion
@@ -143,6 +154,10 @@ InitFailed:
         Exit Sub
 ShowFailed:
         StartupTraceError "ucRoundedTextbox.Show"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Show"
     End Sub
     
 End Class

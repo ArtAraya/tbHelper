@@ -193,6 +193,7 @@ Class ucCustomButton
     End Property
     
     Private Sub UserControl_Initialize()
+        On Error GoTo EventFailed
         On Error GoTo InitFailed
         StartupTrace "ucCustomButton.Initialize enter"
 
@@ -237,6 +238,10 @@ Class ucCustomButton
         Exit Sub
 InitFailed:
         StartupTraceError "ucCustomButton.Initialize"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Initialize"
     End Sub
     
     Public Sub FlushRedrawComplete()
@@ -344,8 +349,13 @@ InitFailed:
     
         
     Private Sub UserControl_Paint()
+        On Error GoTo EventFailed
         ''WriteToDebugLogFile "     ucCustomButton: Paint - calling RedrawCanvas"
         RedrawCanvas
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Paint"
     End Sub
     
     Private Sub DrawPngIcon(ByVal iconX As Long, ByVal iconY As Long)
@@ -389,11 +399,17 @@ InitFailed:
     End Sub
     
     Private Sub UserControl_Resize()
+        On Error GoTo EventFailed
         ApplyRoundedRegion UserControl, m_BorderRadius
         RequestRedraw()
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Resize"
     End Sub
     
     Private Sub UserControl_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+        On Error GoTo EventFailed
 
         'WriteToDebugLogFile("        MouseMove m_Enabled: " & m_Enabled & " m_IsHover: " & m_IsHover & " button caption:  " & IIf(m_Caption = "", m_PngName, m_Caption))
         
@@ -409,9 +425,14 @@ InitFailed:
             'WriteToDebugLogFile("     ucCustomButton: MouseMove, hover is set to true, enabled timer, button caption:  " & IIf(m_Caption = "", m_PngName, m_Caption))
         End If
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_MouseMove"
     End Sub
     
     Private Sub UserControl_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+        On Error GoTo EventFailed
         
         ''WriteToDebugLogFile "     ucCustomButton: mousedown"
         ApplyVisualState
@@ -422,9 +443,14 @@ InitFailed:
             RequestRedraw
             ''WriteToDebugLogFile "            ucCustomButton: mousedown - set m_IsPressed to True, called RequestRedraw, caption  " & IIf(m_Caption = "", m_PngName, m_Caption)
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_MouseDown"
     End Sub
     
     Private Sub UserControl_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+        On Error GoTo EventFailed
         
         ''WriteToDebugLogFile "     ucCustomButton: MouseUp caption                           " & IIf(m_Caption = "", m_PngName, m_Caption)
         ApplyVisualState
@@ -438,10 +464,15 @@ InitFailed:
             FlushRedraws
             tmrMouseTracker.Enabled = True
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_MouseUp"
     End Sub
     
     ' This event fires when the mouse leaves the UserControl area
     Private Sub UserControl_MouseLeave()
+        On Error GoTo EventFailed
         
         ApplyVisualState
         If Not m_Enabled Then Exit Sub
@@ -452,6 +483,10 @@ InitFailed:
             m_IsPressed = False
             RequestRedraw
         End If
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_MouseLeave"
     End Sub
     
     Private Function DarkenColor(ByVal Color As OLE_COLOR, ByVal Factor As Double) As OLE_COLOR
@@ -489,6 +524,7 @@ InitFailed:
     End Function
     
     Private Sub UserControl_Show()
+        On Error GoTo EventFailed
         On Error GoTo ShowFailed
         StartupTrace "ucCustomButton.Show enter"
         ApplyRoundedRegion UserControl, m_BorderRadius
@@ -496,9 +532,14 @@ InitFailed:
         Exit Sub
 ShowFailed:
         StartupTraceError "ucCustomButton.Show"
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Show"
     End Sub
 
     Private Sub UserControl_Terminate()
+        On Error GoTo EventFailed
         If m_OwnsPngBitmap And m_PngBitmap <> 0 Then
             GdipDisposeImage m_PngBitmap
             m_PngBitmap = 0
@@ -508,6 +549,10 @@ ShowFailed:
         GDIPlus_Release
         On Error GoTo 0
         
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "UserControl_Terminate"
     End Sub
 
     ' Add method to load PNG file
@@ -567,6 +612,7 @@ ShowFailed:
         
     ' End Sub
     Private Sub tmrMouseTracker_Timer()
+        On Error GoTo EventFailed
         Dim pt As POINTAPI
         Dim cx As Long, cy As Long
     
@@ -599,6 +645,10 @@ ShowFailed:
                         
         End If
 
+
+        Exit Sub
+EventFailed:
+        Form1.ReportRuntimeError "tmrMouseTracker_Timer"
     End Sub
         
 End Class

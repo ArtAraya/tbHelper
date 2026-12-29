@@ -97,6 +97,8 @@ End Sub
 
 Public Function LoadLog() As Boolean
     
+    On Error GoTo LoadFailed
+    
     Dim LogFileContents As String = fsoFileRead(App.Path & "\log.txt")
     If LogFileContents = "Failed fsoFileRead" Then
         Return False
@@ -105,44 +107,56 @@ Public Function LoadLog() As Boolean
     Dim LogLines() As String
     Dim LogLine As String
     Dim LogDateTime As String
-    Dim settingValue As String
     Dim lastDateRead As String = ""
     Dim tbVersion As String
     Dim logMessage As String
     Dim historyLogItem As clsHistoryLogItem
+    Dim lastItem As clsHistoryLogItem
     Dim uniqueLogDateCount As Integer = -1
+    Dim lineDate As String
         
+    Set _historyLogCol = New Collection
+    Set _tBVersions = New Scripting.Dictionary
+    Erase _historyLogDatesArray
+    
     LogLines = Split(LogFileContents, vbCrLf)
     
     For Each LogLine In LogLines
         
-        If Len(LogLine) < 10 Then Exit For
+        If Len(LogLine) = 0 Then GoTo NextLogLine
+        
+        LogDateTime = LogLineDateTime(LogLine)
+        If Len(LogDateTime) = 0 Then
+            ' A wrapped changelog note can land on its own line with no date.
+            If Not lastItem Is Nothing Then
+                If lastItem.LogCLI.tBVersion = 0 Then
+                    lastItem.LogMessage = Trim$(lastItem.LogMessage & " " & LogLine)
+                Else
+                    lastItem.LogCLI.Notes = Trim$(lastItem.LogCLI.Notes & " " & LogLine)
+                End If
+            End If
+            GoTo NextLogLine
+        End If
         
         Set historyLogItem = New clsHistoryLogItem
         historyLogItem.LogCLI = New clsChangeLogItem
         
-        ' check for a version number  - if found then the line is the changelog data
-        ' of the applied tB version
-        LogDateTime = Left(LogLine, 20)
-        
         tbVersion = Mid(LogLine, 23, 4)
+        lineDate = Format(CDate(LogDateTime), "MM/dd/yy")
         
-        If lastDateRead <> Format(CDate(LogDateTime), "MM/dd/yy") Then
+        If lastDateRead <> lineDate Then
             If Len(lastDateRead) > 0 Then
-                ' if there is a lastDateRead, then add the date to the date collection
-                ' used to fill teh combobox on the Log tab
                 uniqueLogDateCount = uniqueLogDateCount + 1
                 ReDim Preserve _historyLogDatesArray(uniqueLogDateCount)
                 _historyLogDatesArray(uniqueLogDateCount) = lastDateRead
             End If
-            lastDateRead = Format(CDate(LogDateTime), "MM/dd/yy")
+            lastDateRead = lineDate
         End If
         
         ' if this character position is empy then skip the line
         If Mid(LogLine, 23, 1) <> " " Then
 
             If Val(tbVersion) = 0 Then
-                ' no version number, this is just a log message
                 logMessage = Mid(LogLine, 25)
                                 
                 historyLogItem.LogDateTime = LogDateTime
@@ -152,10 +166,10 @@ Public Function LoadLog() As Boolean
                 historyLogItem.LogCLI.Notes = ""
                                 
             Else
-                If Not _tBVersions.Exists(tbVersion) Then [_tBVersions].Add(tbVersion, tbVersion)
+                If Not _tBVersions.Exists(tbVersion) Then _tBVersions.Add tbVersion, tbVersion
 
                 Dim typePosition As Integer = InStr(LogLine, " - ") + 3
-                historyLogItem.LogCLI.tBVersion = CInt(tbVersion)
+                historyLogItem.LogCLI.tBVersion = CInt(Val(tbVersion))
                 historyLogItem.LogCLI.Type = Trim(Mid(LogLine, typePosition, 11))
                 historyLogItem.LogCLI.Notes = Mid(LogLine, typePosition + 13)
                 historyLogItem.LogMessage = ""
@@ -163,22 +177,31 @@ Public Function LoadLog() As Boolean
                 
             End If
             
+            Set lastItem = historyLogItem
             Me.Add historyLogItem
         End If
                 
         Set historyLogItem = Nothing
+NextLogLine:
     Next LogLine
     
-    ' include the last date encountered
-    uniqueLogDateCount = uniqueLogDateCount + 1
-    ReDim Preserve _historyLogDatesArray(uniqueLogDateCount)
-    _historyLogDatesArray(uniqueLogDateCount) = lastDateRead
+    If Len(lastDateRead) > 0 Then
+        uniqueLogDateCount = uniqueLogDateCount + 1
+        ReDim Preserve _historyLogDatesArray(uniqueLogDateCount)
+        _historyLogDatesArray(uniqueLogDateCount) = lastDateRead
+    End If
     
-    Return True
+    LoadLog = True
+    Exit Function
+    
+LoadFailed:
+    LoadLog = False
     
 End Function
 
 Public Function SearchLog() As Boolean
+    
+    On Error GoTo SearchFailed
     
     ' this finds each version of twinBASIC change logs that has been processed locally
     ' and is found in the tBHelper log file. Do this because the user could have cleared the log at anytime
@@ -192,29 +215,30 @@ Public Function SearchLog() As Boolean
     Dim tbVersion As String
     Dim historyLogItem As clsHistoryLogItem
         
+    Set _historyLogCol = New Collection
+    Set _tBVersions = New Scripting.Dictionary
+    
     LogLines = Split(LogFileContents, vbCrLf)
     
     For Each LogLine In LogLines
         
-        If Len(LogLine) = 0 Then Exit For
+        If Len(LogLine) = 0 Then GoTo NextSearchLine
+        If Len(LogLineDateTime(LogLine)) = 0 Then GoTo NextSearchLine
         
         Set historyLogItem = New clsHistoryLogItem
         historyLogItem.LogCLI = New clsChangeLogItem
         
-        ' check for a version number  - if found then the line is the changelog data
-        ' of the applied tB version
         tbVersion = Mid(LogLine, 23, 4)
         
-        ' if this character position is empy then skip the line
         If Mid(LogLine, 23, 1) <> " " Then
 
             If Val(tbVersion) > 0 Then
                 historyLogItem.LogMessage = "SearchLog"
                 
-                If Not _tBVersions.Exists(Val(tbVersion)) Then [_tBVersions].Add(Val(tbVersion), Val(tbVersion))
+                If Not _tBVersions.Exists(Val(tbVersion)) Then _tBVersions.Add Val(tbVersion), Val(tbVersion)
 
                 Dim typePosition As Integer = InStr(LogLine, " - ") + 3
-                historyLogItem.LogCLI.tBVersion = CInt(tbVersion)
+                historyLogItem.LogCLI.tBVersion = CInt(Val(tbVersion))
                 historyLogItem.LogCLI.Type = Trim(Mid(LogLine, typePosition, 10))
                 historyLogItem.LogCLI.Notes = Mid(LogLine, typePosition + 13)
                 
@@ -224,8 +248,23 @@ Public Function SearchLog() As Boolean
         End If
                 
         Set historyLogItem = Nothing
+NextSearchLine:
     Next LogLine
     
-    Return _tBVersions.Count > 0
+    SearchLog = (_tBVersions.Count > 0)
+    Exit Function
     
+SearchFailed:
+    SearchLog = False
+    
+End Function
+
+Private Function LogLineDateTime(ByVal LogLine As String) As String
+
+    Dim candidate As String
+    
+    If Len(LogLine) < 20 Then Exit Function
+    candidate = Left$(LogLine, 20)
+    If IsDate(candidate) Then LogLineDateTime = candidate
+
 End Function
